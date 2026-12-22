@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Acceso a Phantom Zoa">
+
+    <title>Iniciar sesión | Phantom Zoa</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <!-- SECCIÓN DE INICIO DE SESIÓN -->
+        <section class="login-form-section">
+
+            <div class="brand">
+                <span class="brand-icon">🐾</span>
+                <span>PHANTOM <strong>ZOA</strong></span>
+            </div>
+
+            <div class="form-content">
+
+                <span class="welcome-tag">BIENVENIDO</span>
+
+                <h1>Inicia sesión</h1>
+
+                <p class="subtitle">
+                    Ingresa tus credenciales para acceder
+                    a tu espacio veterinario.
+                </p>
+
+                <form id="loginForm" method="POST" action="/auth/login">
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Correo electrónico
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="username"
+                            placeholder="correo@ejemplo.com"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Contraseña
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Iniciar sesión
+                    </button>
+
+                    <p
+                        id="loginMessage"
+                        class="message"
+                        role="alert"
+                        aria-live="polite">
+                    </p>
+
+                </form>
+
+                <div class="register-link">
+                    ¿No tienes una cuenta?
+                    <a href="/register">Regístrate aquí</a>
+                </div>
+
+            </div>
+
+            <footer class="login-footer">
+                Phantom Zoa © 2026
+            </footer>
+
+        </section>
+
+
+        <!-- SECCIÓN INFORMATIVA -->
+        <section class="login-info-section">
+
+            <div class="info-content">
+
+                <span class="info-icon">🐶</span>
+
+                <h2>
+                    El bienestar de tus mascotas
+                    comienza aquí.
+                </h2>
+
+                <p>
+                    Gestiona la información de tus mascotas,
+                    organiza sus citas veterinarias y consulta
+                    sus historiales médicos desde un solo lugar.
+                </p>
+
+                <div class="features">
+
+                    <div class="feature">
+                        <span>✓</span>
+                        Gestión de mascotas
+                    </div>
+
+                    <div class="feature">
+                        <span>✓</span>
+                        Seguimiento veterinario
+                    </div>
+
+                    <div class="feature">
+                        <span>✓</span>
+                        Organización de citas
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="info-decoration decoration-one"></div>
+            <div class="info-decoration decoration-two"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- INTEGRACIÓN CON FASTAPI -->
+    <script>
+
+        const loginForm = document.getElementById("loginForm");
+        const loginMessage = document.getElementById("loginMessage");
+
+        loginForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            loginMessage.textContent = "";
+            loginMessage.className = "message";
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            const formData = new URLSearchParams();
+
+            formData.append("username", email);
+            formData.append("password", password);
+
+            const button = loginForm.querySelector(
+                "button[type='submit']"
+            );
+
+            button.disabled = true;
+            button.textContent = "Verificando...";
+
+            try {
+
+                const response = await fetch("/auth/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+
+                    body: formData
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "Error al iniciar sesión."
+                    );
+                }
+
+                // Guardar información de sesión.
+                sessionStorage.setItem(
+                    "access_token",
+                    data.access_token
+                );
+
+                sessionStorage.setItem(
+                    "user",
+                    JSON.stringify(data.user)
+                );
+
+                loginMessage.textContent =
+                    "Inicio de sesión correcto. Redirigiendo...";
+
+                loginMessage.classList.add("success");
+
+                // Acceder al dashboard.
+                window.location.replace("/dashboard");
+
+            } catch (error) {
+
+                loginMessage.textContent = error.message;
+                loginMessage.classList.add("error");
+
+                button.disabled = false;
+                button.textContent = "Iniciar sesión";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
