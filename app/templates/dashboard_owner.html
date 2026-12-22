@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Panel del propietario - Phantom Zoa">
+
+    <title>Mi panel | Phantom Zoa</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #f4f8fb;
+            font-family: Arial, sans-serif;
+            color: #243447;
+        }
+
+        .dashboard-header {
+            background: #123047;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .brand strong {
+            color: #62d6c7;
+        }
+
+        .logout-button {
+            background: transparent;
+            border: 1px solid #62d6c7;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .dashboard-container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            color: #123047;
+            margin-bottom: 8px;
+        }
+
+        .welcome-section p {
+            color: #647789;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+        }
+
+        .summary-card h2 {
+            color: #168f83;
+            font-size: 34px;
+            margin: 0 0 8px;
+        }
+
+        .summary-card p {
+            color: #647789;
+            margin: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #123047;
+        }
+
+        .primary-button,
+        .action-button {
+            background: #168f83;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .primary-button:hover,
+        .action-button:hover {
+            background: #11756c;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .pets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .pet-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+        }
+
+        .pet-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .pet-card h3 {
+            color: #123047;
+            margin: 0 0 12px;
+        }
+
+        .pet-card p {
+            color: #647789;
+            font-size: 14px;
+            margin: 7px 0;
+        }
+
+        .pet-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1f4;
+        }
+
+        .action-button {
+            font-size: 12px;
+            padding: 9px 12px;
+        }
+
+        .action-button.secondary {
+            background: #e8f2f4;
+            color: #123047;
+        }
+
+        .action-button.secondary:hover {
+            background: #d8e8eb;
+        }
+
+        .action-button.danger {
+            background: #b83b3b;
+        }
+
+        .action-button.danger:hover {
+            background: #982d2d;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 12px;
+            text-align: center;
+            color: #647789;
+            grid-column: 1 / -1;
+        }
+
+        /* MODALES */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px;
+            border-radius: 12px;
+            box-sizing: border-box;
+        }
+
+        .modal-content h2 {
+            color: #123047;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8e0e6;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .cancel-button {
+            background: #e8edf1;
+            color: #243447;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #c0392b;
+        }
+
+        .success {
+            color: #168f83;
+        }
+
+        .detail-list {
+            line-height: 1.9;
+            color: #526576;
+        }
+
+        footer {
+            text-align: center;
+            color: #8996a1;
+            padding: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .pets-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .summary-grid,
+            .pets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                padding: 18px;
+            }
+
+            .section-header {
+                align-items: flex-start;
+                gap: 12px;
+                flex-direction: column;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+
+    <div class="brand">
+        PHANTOM <strong>ZOA</strong>
+    </div>
+
+    <button
+        class="logout-button"
+        type="button"
+        onclick="logout()"
+    >
+        Cerrar sesión
+    </button>
+
+</header>
+
+
+<main class="dashboard-container">
+
+    <!-- BIENVENIDA -->
+
+    <section class="welcome-section">
+
+        <h1>
+            ¡Bienvenido,
+            <span id="userName">Propietario</span>!
+        </h1>
+
+        <p>
+            Administra tus mascotas y mantén organizado
+            su cuidado veterinario.
+        </p>
+
+    </section>
+
+
+    <!-- RESUMEN -->
+
+    <section class="summary-grid">
+
+        <article class="summary-card">
+
+            <h2 id="petCount">0</h2>
+
+            <p>Mis mascotas registradas</p>
+
+        </article>
+
+
+        <article class="summary-card">
+
+            <h2 id="appointmentCount">0</h2>
+
+            <p>Citas pendientes</p>
+
+        </article>
+
+    </section>
+
+
+    <!-- MASCOTAS -->
+
+    <section>
+
+        <div class="section-header">
+
+            <h2>Mis mascotas</h2>
+
+            <button
+                class="primary-button"
+                type="button"
+                onclick="openCreateModal()"
+            >
+                + Registrar mascota
+            </button>
+
+        </div>
+
+
+        <div
+            class="pets-grid"
+            id="petsContainer"
+        >
+
+            <div class="empty-state">
+                Cargando mascotas...
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    Phantom Zoa © 2026 |
+    Sistema de gestión veterinaria
+</footer>
+
+
+<!-- =================================================
+     MODAL REGISTRAR / EDITAR MASCOTA
+================================================== -->
+
+<div
+    class="modal"
+    id="petModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="petModalTitle"
+>
+
+    <div class="modal-content">
+
+        <h2 id="petModalTitle">
+            Registrar mascota
+        </h2>
+
+
+        <form id="petForm">
+
+            <div class="form-group">
+
+                <label for="petName">
+                    Nombre
+                </label>
+
+                <input
+                    type="text"
+                    id="petName"
+                    maxlength="100"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="species">
+                    Especie
+                </label>
+
+                <select id="species" required>
+
+                    <option value="">
+                        Seleccionar especie
+                    </option>
+
+                    <option value="Perro">Perro</option>
+                    <option value="Gato">Gato</option>
+                    <option value="Ave">Ave</option>
+                    <option value="Conejo">Conejo</option>
+                    <option value="Otro">Otro</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="breed">
+                    Raza
+                </label>
+
+                <input
+                    type="text"
+                    id="breed"
+                    maxlength="100"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="birthDate">
+                    Fecha de nacimiento
+                </label>
+
+                <input
+                    type="date"
+                    id="birthDate"
+                >
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                    id="savePetButton"
+                >
+                    Guardar mascota
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick="closePetModal()"
+                >
+                    Cancelar
+                </button>
+
+            </div>
+
+
+            <p
+                id="formMessage"
+                class="message"
+                role="alert"
+            ></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =================================================
+     MODAL DETALLES DE MASCOTA
+================================================== -->
+
+<div
+    class="modal"
+    id="detailModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailTitle"
+>
+
+    <div class="modal-content">
+
+        <h2 id="detailTitle">
+            Detalles de la mascota
+        </h2>
+
+        <div
+            id="detailContent"
+            class="detail-list"
+        ></div>
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                class="cancel-button"
+                onclick="closeDetailModal()"
+            >
+                Cerrar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =================================================
+     JAVASCRIPT
+================================================== -->
+
+<script>
+
+    const token = sessionStorage.getItem("access_token");
+
+    const petsContainer =
+        document.getElementById("petsContainer");
+
+    const petModal =
+        document.getElementById("petModal");
+
+    const petForm =
+        document.getElementById("petForm");
+
+    const formMessage =
+        document.getElementById("formMessage");
+
+    const savePetButton =
+        document.getElementById("savePetButton");
+
+    let editingPetId = null;
+
+
+    // =================================================
+    // AUTENTICACIÓN DE SOLICITUDES
+    // =================================================
+
+    function authHeaders(extra = {}) {
+
+        return {
+            "Authorization": `Bearer ${token}`,
+            ...extra
+        };
+
+    }
+
+
+    async function apiRequest(url, options = {}) {
+
+        const response = await fetch(url, {
+
+            ...options,
+
+            headers: authHeaders(
+                options.headers || {}
+            )
+
+        });
+
+        let data = {};
+
+        try {
+            data = await response.json();
+        } catch (_) {}
+
+
+        if (response.status === 401) {
+
+            logout();
+
+            throw new Error(
+                "La sesión expiró. Inicia sesión nuevamente."
+            );
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "La operación no pudo completarse."
+            );
+
+        }
+
+        return data;
+
+    }
+
+
+    // =================================================
+    // INICIALIZAR DASHBOARD
+    // =================================================
+
+    async function initializeDashboard() {
+
+        if (!token) {
+
+            window.location.replace("/");
+
+            return;
+
+        }
+
+        try {
+
+            const user = await apiRequest("/auth/me");
+
+            if (user.role !== "propietario") {
+
+                alert(
+                    "No tienes autorización para acceder a este panel."
+                );
+
+                logout();
+
+                return;
+
+            }
+
+            document.getElementById("userName").textContent =
+                user.full_name;
+
+            await loadPets();
+
+        } catch (error) {
+
+            petsContainer.innerHTML = "";
+
+            showEmptyState(error.message);
+
+        }
+
+    }
+
+
+    // =================================================
+    // CARGAR MASCOTAS
+    // =================================================
+
+    async function loadPets() {
+
+        petsContainer.innerHTML =
+            '<div class="empty-state">Cargando mascotas...</div>';
+
+        const data = await apiRequest("/pets/my-pets");
+
+        document.getElementById("petCount").textContent =
+            data.total;
+
+        petsContainer.innerHTML = "";
+
+
+        if (!data.pets.length) {
+
+            showEmptyState(
+                "Aún no tienes mascotas registradas. Registra tu primera mascota para comenzar."
+            );
+
+            return;
+
+        }
+
+
+        data.pets.forEach(pet => {
+
+            const card = document.createElement("article");
+
+            card.className = "pet-card";
+
+
+            // ICONO SEGÚN ESPECIE
+
+            const icon = document.createElement("div");
+
+            icon.className = "pet-icon";
+
+            const speciesLower =
+                (pet.species || "").toLowerCase();
+
+            icon.textContent =
+                speciesLower === "gato" ? "🐱" :
+                speciesLower === "perro" ? "🐶" :
+                speciesLower === "ave" ? "🦜" :
+                speciesLower === "conejo" ? "🐰" :
+                "🐾";
+
+
+            // NOMBRE
+
+            const name = document.createElement("h3");
+
+            name.textContent = pet.name;
+
+
+            // ESPECIE
+
+            const species = document.createElement("p");
+
+            species.textContent =
+                `Especie: ${pet.species}`;
+
+
+            // RAZA
+
+            const breed = document.createElement("p");
+
+            breed.textContent =
+                `Raza: ${pet.breed || "No especificada"}`;
+
+
+            // NACIMIENTO
+
+            const birth = document.createElement("p");
+
+            birth.textContent =
+                `Nacimiento: ${pet.birth_date || "No especificado"}`;
+
+
+            // ACCIONES
+
+            const actions = document.createElement("div");
+
+            actions.className = "pet-actions";
+
+
+            const detailButton = makeActionButton(
+                "Ver detalles",
+                "secondary",
+                () => viewPet(pet.id)
+            );
+
+
+            const editButton = makeActionButton(
+                "Editar",
+                "secondary",
+                () => editPet(pet.id)
+            );
+
+
+            const deleteButton = makeActionButton(
+                "Eliminar",
+                "danger",
+                () => deletePet(pet.id, pet.name)
+            );
+
+
+            actions.append(
+                detailButton,
+                editButton,
+                deleteButton
+            );
+
+
+            card.append(
+                icon,
+                name,
+                species,
+                breed,
+                birth,
+                actions
+            );
+
+
+            petsContainer.appendChild(card);
+
+        });
+
+    }
+
+
+    // =================================================
+    // CREAR BOTONES
+    // =================================================
+
+    function makeActionButton(
+        label,
+        extraClass,
+        handler
+    ) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className =
+            `action-button ${extraClass}`;
+
+        button.textContent = label;
+
+        button.addEventListener("click", handler);
+
+        return button;
+
+    }
+
+
+    // =================================================
+    // ESTADO VACÍO
+    // =================================================
+
+    function showEmptyState(text) {
+
+        petsContainer.innerHTML = "";
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-state";
+
+        empty.textContent = text;
+
+        petsContainer.appendChild(empty);
+
+    }
+
+
+    // =================================================
+    // ABRIR REGISTRO
+    // =================================================
+
+    function openCreateModal() {
+
+        editingPetId = null;
+
+        petForm.reset();
+
+        document.getElementById("petModalTitle").textContent =
+            "Registrar mascota";
+
+        savePetButton.textContent =
+            "Guardar mascota";
+
+        formMessage.textContent = "";
+
+        formMessage.className = "message";
+
+        petModal.style.display = "flex";
+
+        document.getElementById("petName").focus();
+
+    }
+
+
+    // =================================================
+    // EDITAR MASCOTA
+    // =================================================
+
+    async function editPet(petId) {
+
+        try {
+
+            const pet = await apiRequest(
+                `/pets/${petId}`
+            );
+
+            editingPetId = pet.id;
+
+            document.getElementById("petName").value =
+                pet.name;
+
+            document.getElementById("species").value =
+                pet.species;
+
+            document.getElementById("breed").value =
+                pet.breed || "";
+
+            document.getElementById("birthDate").value =
+                pet.birth_date || "";
+
+
+            document.getElementById("petModalTitle").textContent =
+                "Editar mascota";
+
+            savePetButton.textContent =
+                "Guardar cambios";
+
+            formMessage.textContent = "";
+
+            formMessage.className = "message";
+
+            petModal.style.display = "flex";
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // =================================================
+    // VER DETALLES
+    // =================================================
+
+    async function viewPet(petId) {
+
+        try {
+
+            const pet = await apiRequest(
+                `/pets/${petId}`
+            );
+
+            const content =
+                document.getElementById("detailContent");
+
+            content.replaceChildren();
+
+
+            const details = [
+
+                ["Nombre", pet.name],
+
+                ["Especie", pet.species],
+
+                ["Raza", pet.breed || "No especificada"],
+
+                [
+                    "Fecha de nacimiento",
+                    pet.birth_date || "No especificada"
+                ],
+
+                [
+                    "Registrada el",
+                    pet.created_at || "No disponible"
+                ]
+
+            ];
+
+
+            details.forEach(([label, value]) => {
+
+                const line = document.createElement("p");
+
+                const strong = document.createElement("strong");
+
+                strong.textContent = `${label}: `;
+
+                line.append(
+                    strong,
+                    document.createTextNode(value)
+                );
+
+                content.appendChild(line);
+
+            });
+
+
+            document.getElementById("detailTitle").textContent =
+                `Ficha de ${pet.name}`;
+
+            document.getElementById("detailModal").style.display =
+                "flex";
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // =================================================
+    // ELIMINAR MASCOTA
+    // =================================================
+
+    async function deletePet(petId, petName) {
+
+        const confirmed = window.confirm(
+
+            `¿Seguro que deseas eliminar a ${petName}? Esta acción no se puede deshacer.`
+
+        );
+
+        if (!confirmed) return;
+
+
+        try {
+
+            await apiRequest(
+                `/pets/${petId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            await loadPets();
+
+            alert(
+                "Mascota eliminada correctamente."
+            );
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // =================================================
+    // CERRAR MODAL DE MASCOTAS
+    // =================================================
+
+    function closePetModal() {
+
+        petModal.style.display = "none";
+
+        petForm.reset();
+
+        editingPetId = null;
+
+        formMessage.textContent = "";
+
+        formMessage.className = "message";
+
+    }
+
+
+    // =================================================
+    // CERRAR MODAL DE DETALLES
+    // =================================================
+
+    function closeDetailModal() {
+
+        document.getElementById("detailModal").style.display =
+            "none";
+
+    }
+
+
+    // =================================================
+    // GUARDAR / ACTUALIZAR MASCOTA
+    // =================================================
+
+    petForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+
+        const pet = {
+
+            name: document.getElementById("petName")
+                .value.trim(),
+
+            species: document.getElementById("species")
+                .value,
+
+            breed: document.getElementById("breed")
+                .value.trim() || null,
+
+            birth_date: document.getElementById("birthDate")
+                .value || null
+
+        };
+
+
+        savePetButton.disabled = true;
+
+        savePetButton.textContent =
+            editingPetId !== null
+                ? "Actualizando..."
+                : "Guardando...";
+
+        formMessage.textContent = "";
+
+
+        try {
+
+            const isEditing =
+                editingPetId !== null;
+
+            const url = isEditing
+                ? `/pets/${editingPetId}`
+                : "/pets/";
+
+
+            await apiRequest(url, {
+
+                method: isEditing ? "PUT" : "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(pet)
+
+            });
+
+
+            formMessage.textContent = isEditing
+                ? "Mascota actualizada correctamente."
+                : "Mascota registrada correctamente.";
+
+            formMessage.className =
+                "message success";
+
+
+            await loadPets();
+
+            setTimeout(closePetModal, 500);
+
+
+        } catch (error) {
+
+            formMessage.textContent =
+                error.message;
+
+            formMessage.className =
+                "message error";
+
+        } finally {
+
+            savePetButton.disabled = false;
+
+            savePetButton.textContent =
+                editingPetId !== null
+                    ? "Guardar cambios"
+                    : "Guardar mascota";
+
+        }
+
+    });
+
+
+    // =================================================
+    // CERRAR SESIÓN
+    // =================================================
+
+    function logout() {
+
+        sessionStorage.removeItem("access_token");
+
+        sessionStorage.removeItem("user");
+
+        window.location.replace("/");
+
+    }
+
+
+    // =================================================
+    // CERRAR MODALES AL PULSAR FUERA
+    // =================================================
+
+    [
+        petModal,
+        document.getElementById("detailModal")
+    ].forEach(modal => {
+
+        modal.addEventListener("click", event => {
+
+            if (event.target === modal) {
+
+                modal.style.display = "none";
+
+            }
+
+        });
+
+    });
+
+
+    // =================================================
+    // INICIAR APLICACIÓN
+    // =================================================
+
+    initializeDashboard();
+
+</script>
+
+</body>
+</html>
