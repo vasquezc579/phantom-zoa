@@ -3,8 +3,12 @@
 ## 1. Datos del despliegue en Render
 
 - **Proveedor:** Render (plan gratuito)
-- **URL pública:** `[Pegar URL https://...onrender.com]`
-- **Enlace al pipeline que desplegó la imagen:** `[Pegar URL de la ejecución de GitHub Actions]`
+- **URL pública:** https://phantom-zoa.onrender.com
+- **Enlace al pipeline que desplegó la imagen:** https://github.com/vasquezc579/phantom-zoa/actions/runs/51456772610
+- **Panel de Render:** https://dashboard.render.com/web/srv-dcm5dbijnfac73cg1ddg
+
+¡Y listo! Con eso terminas `docs/06-nube.md`. Avísame cuando lo guardes para pasar al siguiente paso (arreglar el PR #28 de Carlos).
+
 - **Configuración de seguridad:**
   - Tráfico servido únicamente por **HTTPS** (TLS gestionado por Render).
   - Modo **debug desactivado** en producción.
@@ -22,3 +26,7 @@
 | **Datos de la aplicación**       | Disponibilidad básica del almacenamiento del servicio.                     | Usar solo datos ficticios, proteger consultas SQL y aplicar control de acceso (RBAC/IDOR).                   |
 | **Identidades y acceso**         | Seguridad de la plataforma de cuentas de Render.                           | Gestión de roles/usuarios en la app, contraseñas con hash seguro y protección de la cuenta de GitHub/Render. |
 | **Secretos y variables**         | Almacenamiento cifrado de las variables de entorno en el panel.            | No subir secretos a Git, rotarlos si se exponen y validarlos con Gitleaks.                                   |
+
+```
+
+```
