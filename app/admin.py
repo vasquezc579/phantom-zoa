@@ -91,7 +91,17 @@ def create_veterinarian(
             detail="Completa todos los campos obligatorios."
         )
 
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    email_parts = email.split("@")
+
+    if (
+        len(email_parts) != 2
+        or not email_parts[0]
+        or not email_parts[1]
+        or "." not in email_parts[1]
+        or email_parts[1].startswith(".")
+        or email_parts[1].endswith(".")
+        or any(char.isspace() for char in email)
+    ):
         raise HTTPException(
             status_code=422,
             detail="Correo electrónico inválido."
