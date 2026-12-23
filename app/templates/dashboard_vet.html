@@ -954,32 +954,6 @@ async function viewHistory(petId, petName) {
       });
     </script>
   </body>
-=======
-        }
-
-        content.innerHTML = records.map(record => `
-            <div class="record">
-                <strong>${formatDate(record.created_at)}</strong>
-                <p><b>Diagnóstico:</b> ${escapeHTML(record.description)}</p>
-                <p><b>Tratamiento:</b> ${escapeHTML(record.treatment || "No especificado")}</p>
-            </div>
-        `).join("");
-
-    } catch (error) {
-        content.textContent = error.message;
-    }
-}
-
-function closeHistory() {
-    document.getElementById("historyModal").style.display = "none";
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-    await loadProfile();
-    await loadAppointments();
-});
-
 </script>
-
 </body>
 </html>
