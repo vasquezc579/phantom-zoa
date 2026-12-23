@@ -1,0 +1,39 @@
+name: Validacion de imagen Docker
+
+on:
+  push:
+    branches:
+      - feature/pipeline-seguridad
+
+  pull_request:
+    branches:
+      - feature/pipeline-seguridad
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build:
+    name: Construir imagen Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verificar Docker
+        run: docker --version
+
+      - name: Construir imagen de Phantom Zoa
+        run: |
+          docker build \
+            --tag phantom-zoa:${{ github.sha }} \
+            .
+
+      - name: Verificar imagen construida
+        run: |
+          docker image inspect phantom-zoa:${{ github.sha }}
+
+      - name: Mostrar imagen generada
+        run: docker images phantom-zoa
