@@ -1,5 +1,4 @@
 
-import re
 import sqlite3
 
 from typing import Literal, Optional
@@ -91,7 +90,6 @@ def create_veterinarian(
             detail="Completa todos los campos obligatorios."
         )
 
-<<<<<<< HEAD
     email_parts = email.split("@")
 
     if (
@@ -103,9 +101,6 @@ def create_veterinarian(
         or email_parts[1].endswith(".")
         or any(char.isspace() for char in email)
     ):
-=======
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
->>>>>>> origin/main
         raise HTTPException(
             status_code=422,
             detail="Correo electrónico inválido."
