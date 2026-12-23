@@ -1,9 +1,11 @@
+
 name: Validacion de imagen Docker
 
 on:
   push:
     branches:
       - feature/pipeline-seguridad
+      - feature/trivy-image-scan
 
   pull_request:
     branches:
@@ -15,7 +17,7 @@ permissions:
 
 jobs:
   docker-build:
-    name: Construir imagen Docker
+    name: Construir y analizar imagen Docker
     runs-on: ubuntu-latest
 
     steps:
@@ -35,5 +37,34 @@ jobs:
         run: |
           docker image inspect phantom-zoa:${{ github.sha }}
 
+      - name: Exportar imagen Docker
+        run: |
+          docker save \
+            --output phantom-zoa.tar \
+            phantom-zoa:${{ github.sha }}
+
+      - name: Analizar vulnerabilidades con Trivy
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" \
+            aquasec/trivy:0.57.1 \
+            image \
+            --input /work/phantom-zoa.tar \
+            --format sarif \
+            --output /work/trivy-results.sarif \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed \
+            --exit-code 1
+
+      - name: Guardar reporte de Trivy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-security-report
+          path: trivy-results.sarif
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Mostrar imagen generada
+        if: always()
         run: docker images phantom-zoa
