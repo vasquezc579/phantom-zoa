@@ -333,7 +333,6 @@
         <div id="message" class="message"></div>
 
         <div class="table-container">
-<<<<<<< HEAD
           <table>
             <thead>
               <tr>
@@ -469,171 +468,11 @@
         const table = document.getElementById("appointmentsTable");
 
         table.innerHTML = `
-=======
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Paciente</th>
-                        <th>Fecha y hora</th>
-                        <th>Motivo</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-
-                <tbody id="appointmentsTable">
-                    <tr>
-                        <td colspan="5" class="empty">
-                            Cargando citas...
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
-        </div>
-
-    </section>
-
-    <section class="section">
-
-        <div class="section-header">
-            <h2>🩺 Atención veterinaria</h2>
-        </div>
-
-        <p style="color:#71808d;line-height:1.7">
-            Desde la gestión de citas puedes consultar el historial
-            médico de cada paciente y actualizar el estado de sus
-            consultas. Los registros clínicos se administran desde
-            el módulo de historiales médicos.
-        </p>
-
-    </section>
-
-</main>
-
-<div class="modal" id="historyModal">
-    <div class="modal-content">
-
-        <button class="modal-close" onclick="closeHistory()">
-            Cerrar
-        </button>
-
-        <h2>Historial médico</h2>
-
-        <h3 id="historyPetName"></h3>
-
-        <div id="historyContent">
-            Cargando historial...
-        </div>
-
-    </div>
-</div>
-
-<footer>
-    Phantom Zoa © 2026 | Sistema de gestión veterinaria
-</footer>
-
-<script>
-
-const API = "";
-const token = sessionStorage.getItem("access_token");
-
-if (!token) {
-    window.location.replace("/");
-}
-
-const headers = {
-    "Authorization": "Bearer " + token,
-    "Content-Type": "application/json"
-};
-
-function logout() {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("user");
-    window.location.replace("/");
-}
-
-function showMessage(message, type) {
-    const element = document.getElementById("message");
-
-    element.textContent = message;
-    element.className = "message " + type;
-}
-
-async function apiRequest(url, options = {}) {
-
-    const response = await fetch(API + url, {
-        ...options,
-        headers: {
-            ...headers,
-            ...(options.headers || {})
-        }
-    });
-
-    if (response.status === 401) {
-        logout();
-        throw new Error("Sesión expirada.");
-    }
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.detail || "Error al consultar el servidor.");
-    }
-
-    return data;
-}
-
-function formatDate(value) {
-    if (!value) return "Sin fecha";
-
-    const date = new Date(value);
-
-    if (isNaN(date.getTime())) return value;
-
-    return date.toLocaleString("es-PA", {
-        dateStyle: "medium",
-        timeStyle: "short"
-    });
-}
-
-function statusLabel(status) {
-    const labels = {
-        pendiente: "Pendiente",
-        confirmada: "Confirmada",
-        completada: "Completada",
-        cancelada: "Cancelada"
-    };
-
-    return labels[status] || status;
-}
-
-async function loadProfile() {
-
-    try {
-        const user = await apiRequest("/auth/me");
-
-        document.getElementById("welcomeName").textContent =
-            "¡Bienvenido, " + user.full_name + "!";
-
-    } catch (error) {
-        showMessage(error.message, "error");
-    }
-}
-
-async function loadAppointments() {
-
-    const table = document.getElementById("appointmentsTable");
-
-    table.innerHTML = `
->>>>>>> origin/main
         <tr>
             <td colspan="5" class="empty">Cargando citas...</td>
         </tr>
     `;
 
-<<<<<<< HEAD
         try {
           const data = await apiRequest("/appointments/my-appointments");
 
@@ -661,27 +500,6 @@ async function loadAppointments() {
           ).length;
 
           if (appointments.length === 0) {
-=======
-    try {
-
-        const data = await apiRequest("/appointments/my-appointments");
-
-        const appointments = data.appointments || [];
-
-        document.getElementById("totalAppointments").textContent =
-            appointments.length;
-
-        document.getElementById("pendingAppointments").textContent =
-            appointments.filter(a => a.status === "pendiente").length;
-
-        document.getElementById("confirmedAppointments").textContent =
-            appointments.filter(a => a.status === "confirmada").length;
-
-        document.getElementById("completedAppointments").textContent =
-            appointments.filter(a => a.status === "completada").length;
-
-        if (appointments.length === 0) {
->>>>>>> origin/main
             table.innerHTML = `
                 <tr>
                     <td colspan="5" class="empty">
@@ -690,7 +508,6 @@ async function loadAppointments() {
                 </tr>
             `;
             return;
-<<<<<<< HEAD
           }
 
           table.innerHTML = appointments
@@ -698,52 +515,30 @@ async function loadAppointments() {
               let actions = "";
 
               if (a.status === "pendiente") {
-=======
-        }
-
-        table.innerHTML = appointments.map(a => {
-
-            let actions = "";
-
-            if (a.status === "pendiente") {
->>>>>>> origin/main
                 actions += `
                     <button class="btn-confirm"
                         onclick="updateStatus(${a.id}, 'confirmada')">
                         Confirmar
                     </button>
                 `;
-<<<<<<< HEAD
               }
 
               if (a.status === "confirmada") {
-=======
-            }
-
-            if (a.status === "confirmada") {
->>>>>>> origin/main
                 actions += `
                     <button class="btn-complete"
                         onclick="updateStatus(${a.id}, 'completada')">
                         Completar
                     </button>
                 `;
-<<<<<<< HEAD
               }
 
               if (a.status !== "cancelada" && a.status !== "completada") {
-=======
-            }
-
-            if (a.status !== "cancelada" && a.status !== "completada") {
->>>>>>> origin/main
                 actions += `
                     <button class="btn-cancel"
                         onclick="updateStatus(${a.id}, 'cancelada')">
                         Cancelar
                     </button>
                 `;
-<<<<<<< HEAD
               }
 
               actions += `
@@ -751,22 +546,11 @@ async function loadAppointments() {
                     onclick="viewHistory(${a.pet_id}, '${escapeHTML(
                 a.pet_name
               )}')">
-=======
-            }
-
-            actions += `
-                <button class="btn-history"
-                    onclick="viewHistory(${a.pet_id}, '${escapeHTML(a.pet_name)}')">
->>>>>>> origin/main
                     Historial
                 </button>
             `;
 
-<<<<<<< HEAD
               return `
-=======
-            return `
->>>>>>> origin/main
                 <tr>
                     <td><strong>${escapeHTML(a.pet_name)}</strong></td>
                     <td>${formatDate(a.appointment_date)}</td>
@@ -781,26 +565,16 @@ async function loadAppointments() {
                     </td>
                 </tr>
             `;
-<<<<<<< HEAD
             })
             .join("");
         } catch (error) {
           table.innerHTML = `
-=======
-
-        }).join("");
-
-    } catch (error) {
-
-        table.innerHTML = `
->>>>>>> origin/main
             <tr>
                 <td colspan="5" class="empty">
                     ${escapeHTML(error.message)}
                 </td>
             </tr>
         `;
-<<<<<<< HEAD
         }
       }
 
@@ -857,73 +631,12 @@ async function loadAppointments() {
           const records = data.records || data.medical_records || [];
 
           if (records.length === 0) {
-=======
-
-    }
-}
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-}
-
-async function updateStatus(id, status) {
-
-    if (!confirm("¿Deseas cambiar el estado de esta cita?")) {
-        return;
-    }
-
-    try {
-
-        await apiRequest(`/appointments/${id}/status`, {
-            method: "PATCH",
-            body: JSON.stringify({
-                status: status
-            })
-        });
-
-        showMessage("Estado de la cita actualizado correctamente.", "success");
-
-        await loadAppointments();
-
-    } catch (error) {
-        showMessage(error.message, "error");
-    }
-}
-
-async function viewHistory(petId, petName) {
-
-    document.getElementById("historyModal").style.display = "flex";
-
-    document.getElementById("historyPetName").textContent =
-        petName;
-
-    const content = document.getElementById("historyContent");
-
-    content.innerHTML = "Cargando historial médico...";
-
-    try {
-
-        const data = await apiRequest(
-            `/medical-records/pet/${petId}`
-        );
-
-        const records = data.records || data.medical_records || [];
-
-        if (records.length === 0) {
->>>>>>> origin/main
             content.innerHTML = `
                 <p class="empty">
                     Este paciente todavía no tiene registros médicos.
                 </p>
             `;
             return;
-<<<<<<< HEAD
           }
 
           content.innerHTML = records
@@ -954,32 +667,4 @@ async function viewHistory(petId, petName) {
       });
     </script>
   </body>
-=======
-        }
-
-        content.innerHTML = records.map(record => `
-            <div class="record">
-                <strong>${formatDate(record.created_at)}</strong>
-                <p><b>Diagnóstico:</b> ${escapeHTML(record.description)}</p>
-                <p><b>Tratamiento:</b> ${escapeHTML(record.treatment || "No especificado")}</p>
-            </div>
-        `).join("");
-
-    } catch (error) {
-        content.textContent = error.message;
-    }
-}
-
-function closeHistory() {
-    document.getElementById("historyModal").style.display = "none";
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-    await loadProfile();
-    await loadAppointments();
-});
-
-</script>
-
-</body>
 </html>
