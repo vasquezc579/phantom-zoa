@@ -1,5 +1,5 @@
 
-from datetime import datetime, date
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -44,10 +44,26 @@ def create_appointment(
     user: dict = Depends(get_current_user)
 ):
 
-    if appointment.appointment_date <= datetime.now():
+    appointment_date = appointment.appointment_date
+
+    now = (
+        datetime.now(appointment_date.tzinfo)
+        if appointment_date.tzinfo
+        else datetime.now()
+    )
+
+    if appointment_date <= now:
         raise HTTPException(
             status_code=400,
             detail="La fecha de la cita debe ser futura."
+        )
+
+    reason = appointment.reason.strip()
+
+    if len(reason) < 3:
+        raise HTTPException(
+            status_code=422,
+            detail="El motivo debe contener al menos 3 caracteres."
         )
 
     connection = get_connection()
@@ -80,8 +96,8 @@ def create_appointment(
             """,
             (
                 appointment.pet_id,
-                appointment.appointment_date.isoformat(),
-                appointment.reason.strip()
+                appointment_date.isoformat(),
+                reason
             )
         )
 
@@ -196,14 +212,19 @@ def update_appointment_status(
     connection = get_connection()
 
     try:
+
+        # Buscar la cita y su propietario
         appointment = connection.execute(
             """
-            SELECT a.id, a.status
+            SELECT
+                a.id,
+                a.status,
+                p.owner_id
             FROM appointments a
             INNER JOIN pets p ON p.id = a.pet_id
-            WHERE a.id = ? AND p.owner_id = ?
+            WHERE a.id = ?
             """,
-            (appointment_id, user["id"])
+            (appointment_id,)
         ).fetchone()
 
         if not appointment:
@@ -212,25 +233,37 @@ def update_appointment_status(
                 detail="Cita no encontrada o sin permisos."
             )
 
-        if user["role"] == "propietario":
-            if update.status != "cancelada":
-                raise HTTPException(
-                    status_code=403,
-                    detail="El propietario solamente puede cancelar citas."
-                )
-
-        elif user["role"] not in ("administrador", "veterinario"):
-            raise HTTPException(
-                status_code=403,
-                detail="No tienes permisos para modificar citas."
-            )
-
+        # Validar primero los estados definitivos
         if appointment["status"] in ("cancelada", "completada"):
             raise HTTPException(
                 status_code=400,
                 detail="Esta cita ya no puede modificarse."
             )
 
+        # Validar permisos del propietario
+        if user["role"] == "propietario":
+
+            if appointment["owner_id"] != user["id"]:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Cita no encontrada o sin permisos."
+                )
+
+            if update.status != "cancelada":
+                raise HTTPException(
+                    status_code=403,
+                    detail="El propietario solamente puede cancelar citas."
+                )
+
+        # Administradores y veterinarios pueden gestionar citas
+        elif user["role"] not in ("administrador", "veterinario"):
+
+            raise HTTPException(
+                status_code=403,
+                detail="No tienes permisos para modificar citas."
+            )
+
+        # Actualizar estado
         connection.execute(
             """
             UPDATE appointments
